@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SoCal Industrial Pipeline</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap');
+:root{--bg:#0f0f0e;--bg2:#161614;--bg3:#1e1e1b;--border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);--text:#e8e6e0;--text2:#8a8880;--text3:#5a5855;--accent:#c8a96e;--accent2:#8a6a3a;--green-t:#2a4a34;--green-b:#4a7c59;--green-tx:#7ec898;--amber-t:#3a2e14;--amber-b:#7a5e2a;--amber-tx:#d4a44a;--red-t:#3a1414;--red-b:#6a2e2e;--red-tx:#e87878;--blue-t:#142034;--blue-b:#2a4a6a;--blue-tx:#78b4e8;--mono:'DM Mono',monospace;--serif:'Instrument Serif',serif;--sans:'DM Sans',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;min-height:100vh}
+.header{border-bottom:1px solid var(--border);padding:1.25rem 2rem;display:flex;align-items:center;justify-content:space-between}
+.logo{font-family:var(--serif);font-size:22px;color:var(--accent);font-style:italic}
+.logo-sub{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:.08em;margin-top:2px}
+.api-wrap{display:flex;gap:8px;align-items:center}
+.api-wrap input{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:7px 12px;font-size:12px;font-family:var(--mono);color:var(--text2);width:300px;letter-spacing:.03em}
+.api-status{font-family:var(--mono);font-size:11px;padding:4px 10px;border:1px solid var(--border);border-radius:4px;color:var(--text3)}
+.api-status.ok{color:var(--green-tx);border-color:var(--green-b)}
+.nav{display:flex;border-bottom:1px solid var(--border);padding:0 2rem}
+.nav-tab{padding:10px 18px;font-size:11px;font-family:var(--mono);letter-spacing:.06em;cursor:pointer;color:var(--text3);border-bottom:2px solid transparent;transition:all .15s}
+.nav-tab:hover{color:var(--text2)}
+.nav-tab.on{color:var(--accent);border-bottom-color:var(--accent)}
+.content{padding:1.5rem 2rem;max-width:1400px}
+.view{display:none}.view.on{display:block}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-bottom:1.5rem}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:1.25rem;margin-bottom:1rem}
+.card-lbl{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--text3);text-transform:uppercase;margin-bottom:1rem}
+.metric{background:var(--bg3);border-radius:6px;padding:1rem}
+.metric-lbl{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--text3);text-transform:uppercase;margin-bottom:6px}
+.metric-v{font-size:22px;font-weight:300}
+.field{margin-bottom:12px}
+.field label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--text3);text-transform:uppercase;margin-bottom:5px}
+.field input,.field select,.field textarea{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:8px 12px;font-size:13px;color:var(--text);font-family:var(--sans);transition:border-color .15s}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent2)}
+.field textarea{min-height:80px;resize:vertical}
+.field select option{background:var(--bg2)}
+.btn{padding:8px 16px;border:1px solid var(--border2);border-radius:6px;font-size:11px;font-family:var(--mono);letter-spacing:.04em;cursor:pointer;background:transparent;color:var(--text2);transition:all .15s}
+.btn:hover{background:var(--bg3);color:var(--text)}
+.btn-acc{background:var(--accent2);border-color:var(--accent);color:var(--accent)}
+.btn-acc:hover{background:var(--accent);color:var(--bg)}
+.btn-sm{padding:5px 10px;font-size:11px}
+.btn-del{border-color:var(--red-b);color:var(--red-tx)}
+.btn-del:hover{background:var(--red-t)}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-family:var(--mono);font-size:10px;letter-spacing:.05em;font-weight:500}
+.bg{background:var(--green-t);color:var(--green-tx);border:1px solid var(--green-b)}
+.ba{background:var(--amber-t);color:var(--amber-tx);border:1px solid var(--amber-b)}
+.br{background:var(--red-t);color:var(--red-tx);border:1px solid var(--red-b)}
+.bb{background:var(--blue-t);color:var(--blue-tx);border:1px solid var(--blue-b)}
+.bgr{background:var(--bg3);color:var(--text3);border:1px solid var(--border)}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;padding:8px 12px;font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--text3);border-bottom:1px solid var(--border);text-transform:uppercase;white-space:nowrap}
+.tbl td{padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr.cl:hover td{background:var(--bg3);cursor:pointer}
+.sb-bg{width:80px;height:4px;background:var(--bg3);border-radius:2px;display:inline-block;vertical-align:middle;margin-right:8px}
+.sb-fill{height:100%;border-radius:2px}
+.aibox{background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:1rem;font-size:13px;color:var(--text2);line-height:1.7;min-height:60px;white-space:pre-wrap}
+.spin{display:inline-block;width:12px;height:12px;border:1.5px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:sp .7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.frow{display:flex;gap:10px;align-items:center;margin-bottom:1.25rem;flex-wrap:wrap}
+.frow select{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:11px;font-family:var(--mono);color:var(--text2);letter-spacing:.04em}
+.fcnt{font-family:var(--mono);font-size:11px;color:var(--text3);margin-left:auto}
+.hr{border:none;border-top:1px solid var(--border);margin:1.25rem 0}
+.empty{text-align:center;padding:4rem 1rem;color:var(--text3);font-family:var(--mono);font-size:12px;letter-spacing:.05em}
+.crow{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border);font-size:12px}
+.crow:last-child{border-bottom:none}
+.dpanel{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:1.5rem;margin-top:1rem}
+.dtitle{font-family:var(--serif);font-size:20px;color:var(--text);font-style:italic}
+.dsub{font-family:var(--mono);font-size:11px;color:var(--text3);margin-top:4px;letter-spacing:.05em}
+.scan-st{font-family:var(--mono);font-size:11px;color:var(--text3);padding:8px 0}
+</style>
+</head>
+<body>
+<div class="header">
+  <div>
+    <div class="logo">SoCal Industrial Pipeline</div>
+    <div class="logo-sub">IE West · IE East · South Bay · San Gabriel Valley</div>
+  </div>
+  <div class="api-wrap">
+    <input type="password" id="apikey" placeholder="Anthropic API key (sk-ant-...)" oninput="chkKey()">
+    <div class="api-status" id="apist">No API key</div>
+  </div>
+</div>
+<div class="nav">
+  <div class="nav-tab on" onclick="nav('pipeline')">Pipeline</div>
+  <div class="nav-tab" onclick="nav('intake')">Add deal</div>
+  <div class="nav-tab" onclick="nav('scan')">Deal scan</div>
+  <div class="nav-tab" onclick="nav('settings')">Settings</div>
+</div>
+<div class="content">
+
+<div id="vp" class="view on">
+  <div class="g4" id="psum"></div>
+  <div class="frow">
+    <select id="fsm" onchange="rPipeline()"><option value="">All submarkets</option><option>IE West</option><option>IE East</option><option>South Bay</option><option>San Gabriel Valley</option></select>
+    <select id="fv" onchange="rPipeline()"><option value="">All verdicts</option><option>Proceed</option><option>Conditional</option><option>Pass</option></select>
+    <select id="fs" onchange="rPipeline()"><option value="score">Sort: Score</option><option value="roc">Sort: ROC</option><option value="price">Sort: Price</option><option value="date">Sort: Recent</option></select>
+    <span class="fcnt" id="dcnt"></span>
+  </div>
+  <div id="ptbl"></div>
+  <div id="ddetail"></div>
+</div>
+
+<div id="vi" class="view">
+  <div class="g2">
+    <div>
+      <div class="card">
+        <div class="card-lbl">Deal source</div>
+        <div class="field"><label>Property address</label><input id="ia" placeholder="1234 Commerce Way, Ontario, CA 91764"></div>
+        <div class="g2">
+          <div class="field"><label>Submarket</label><select id="ism"><option>IE West</option><option>IE East</option><option>South Bay</option><option>San Gabriel Valley</option></select></div>
+          <div class="field"><label>Source</label><select id="isc"><option>Crexi</option><option>LoopNet</option><option>Off-market</option><option>Broker</option><option>Direct</option></select></div>
+        </div>
+        <div class="field"><label>Listing URL</label><input id="iu" placeholder="https://crexi.com/properties/..."></div>
+        <div class="field"><label>Paste listing text / OM notes</label><textarea id="inn" placeholder="Paste any listing description, OM text, or broker email — AI will extract key deal data automatically"></textarea></div>
+        <button class="btn btn-acc" style="width:100%;margin-top:4px" onclick="aiParse()"><span id="psp" style="display:none" class="spin"></span><span id="plbl">Extract deal data with AI</span></button>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-lbl">Deal details</div>
+        <div class="g2">
+          <div class="field"><label>Asking price ($)</label><input type="number" id="ipr" placeholder="3500000"></div>
+          <div class="field"><label>Building SF</label><input type="number" id="isf" placeholder="12000"></div>
+        </div>
+        <div class="g2">
+          <div class="field"><label>In-place rent $/SF/mo</label><input type="number" id="iip" step="0.01" placeholder="0.85"></div>
+          <div class="field"><label>Market rent $/SF/mo</label><input type="number" id="imr" step="0.01" placeholder="1.25"></div>
+        </div>
+        <div class="g2">
+          <div class="field"><label>Clear height (ft)</label><input type="number" id="iht" placeholder="24"></div>
+          <div class="field"><label>Lease months left</label><input type="number" id="ile" placeholder="18"></div>
+        </div>
+        <div class="g2">
+          <div class="field"><label>Dock doors</label><input type="number" id="idk" placeholder="2"></div>
+          <div class="field"><label>Year built</label><input type="number" id="iyr" placeholder="1995"></div>
+        </div>
+        <div class="g2">
+          <div class="field"><label>Tenant type</label><select id="itn"><option>Unknown</option><option>Light manufacturing</option><option>Distribution / 3PL</option><option>E-commerce</option><option>Service / contractor</option><option>Owner-user</option><option>Vacant</option></select></div>
+          <div class="field"><label>Seller motivation</label><select id="isl"><option>Listed / competitive</option><option>Listed / slow</option><option>Off-market / estate</option><option>Direct / motivated</option></select></div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div class="card-lbl" style="margin-bottom:0">Rent comps</div>
+          <button class="btn btn-sm" onclick="pullComps()"><span id="csp" style="display:none" class="spin"></span><span id="clbl">Pull comps</span></button>
+        </div>
+        <div id="cout"><div style="font-size:12px;color:var(--text3);font-family:var(--mono)">Enter submarket + SF, then pull comps to auto-set market rent.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div class="card-lbl" style="margin-bottom:0">AI deal analysis</div>
+      <button class="btn btn-sm btn-acc" onclick="runAnalysis()"><span id="asp" style="display:none" class="spin"></span><span id="albl">Run analysis</span></button>
+    </div>
+    <div id="aout" class="aibox">Fill in deal details above and click run analysis for a full AI-powered assessment.</div>
+  </div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+    <button class="btn" onclick="clrIntake()">Clear</button>
+    <button class="btn btn-acc" onclick="saveDeal()">Save to pipeline</button>
+  </div>
+</div>
+
+<div id="vs" class="view">
+  <div class="card">
+    <div class="card-lbl">Live deal scan</div>
+    <p style="font-size:13px;color:var(--text2);margin-bottom:1rem;line-height:1.7">AI-powered scan of SoCal industrial listings under your price threshold. Generates realistic deal flow based on current market knowledge and ranks each deal against your investment criteria. Requires an Anthropic API key.</p>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:1rem">
+      <select id="scansm" style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:7px 12px;font-size:11px;font-family:var(--mono);color:var(--text2)">
+        <option value="all">All submarkets</option><option>IE West</option><option>IE East</option><option>South Bay</option><option>San Gabriel Valley</option>
+      </select>
+      <select id="scanmax" style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:7px 12px;font-size:11px;font-family:var(--mono);color:var(--text2)">
+        <option value="5000000">Under $5M</option><option value="7500000">Under $7.5M</option><option value="10000000" selected>Under $10M</option>
+      </select>
+      <button class="btn btn-acc" onclick="runScan()"><span id="ssp" style="display:none" class="spin"></span><span id="slbl">Run scan</span></button>
+      <div class="scan-st" id="scanst"></div>
+    </div>
+    <div id="scanr"></div>
+  </div>
+</div>
+
+<div id="vset" class="view">
+  <div class="g2">
+    <div class="card">
+      <div class="card-lbl">Market rent defaults</div>
+      <div class="field"><label>IE West ($/SF/mo NNN)</label><input type="number" id="siew" step="0.01" value="1.00"></div>
+      <div class="field"><label>IE East ($/SF/mo NNN)</label><input type="number" id="siee" step="0.01" value="0.97"></div>
+      <div class="field"><label>South Bay ($/SF/mo NNN)</label><input type="number" id="ssb" step="0.01" value="1.54"></div>
+      <div class="field"><label>San Gabriel Valley ($/SF/mo NNN)</label><input type="number" id="ssgv" step="0.01" value="1.29"></div>
+    </div>
+    <div class="card">
+      <div class="card-lbl">Underwriting defaults</div>
+      <div class="g2">
+        <div class="field"><label>Vacancy (%)</label><input type="number" id="svac" step="0.5" value="6"></div>
+        <div class="field"><label>OpEx ($/SF/yr)</label><input type="number" id="sopex" step="0.05" value="1.20"></div>
+      </div>
+      <div class="g2">
+        <div class="field"><label>Closing costs (%)</label><input type="number" id="scls" step="0.1" value="2.0"></div>
+        <div class="field"><label>Exit cap rate (%)</label><input type="number" id="secp" step="0.05" value="5.75"></div>
+      </div>
+      <div class="g2">
+        <div class="field"><label>Min ROC (%)</label><input type="number" id="sroc" step="0.1" value="6.0"></div>
+        <div class="field"><label>Proceed score</label><input type="number" id="smsc" step="1" value="18"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-lbl">Screener criterion weights</div>
+    <div id="wrows"></div>
+  </div>
+  <button class="btn btn-acc" onclick="saveSett()">Save settings</button>
+</div>
+
+</div>
+<script>
+const CR=[{key:'rent',label:'Rent-to-market delta',max:3},{key:'lease',label:'Lease term remaining',max:3},{key:'height',label:'Clear height',max:3},{key:'truck',label:'Dock access',max:3},{key:'loc',label:'Location / infill',max:3},{key:'basis',label:'Basis vs replacement',max:3},{key:'seller',label:'Seller motivation',max:3},{key:'fin',label:'Financing accessibility',max:3}];
+let S={rents:{IEWest:1.00,IEEast:0.97,SouthBay:1.54,SanGabrielValley:1.29},vac:6,opex:1.20,closing:2.0,exitcap:5.75,minroc:6.0,minscore:18,weights:{rent:1,lease:1,height:1,truck:1,loc:1,basis:1,seller:1,fin:1}};
+let deals=[];let apiKey='';
+function chkKey(){apiKey=document.getElementById('apikey').value.trim();const st=document.getElementById('apist');if(apiKey.startsWith('sk-ant-')){st.textContent='API ready';st.className='api-status ok';}else{st.textContent=apiKey?'Invalid key':'No API key';st.className='api-status';}}
+function load(){try{const d=localStorage.getItem('sip_d');if(d)deals=JSON.parse(d);}catch(e){}try{const s=localStorage.getItem('sip_s');if(s)S={...S,...JSON.parse(s)};}catch(e){}rPipeline();rWeights();apSett();}
+function saveD(){try{localStorage.setItem('sip_d',JSON.stringify(deals));}catch(e){}}
+function saveSett(){S.rents.IEWest=+g('siew');S.rents.IEEast=+g('siee');S.rents.SouthBay=+g('ssb');S.rents.SanGabrielValley=+g('ssgv');['vac','opex','closing','exitcap','minroc','minscore'].forEach(k=>S[k]=+g('s'+k.replace('','')));S.vac=+g('svac');S.opex=+g('sopex');S.closing=+g('scls');S.exitcap=+g('secp');S.minroc=+g('sroc');S.minscore=+g('smsc');CR.forEach(c=>{const el=document.getElementById('w'+c.key);if(el)S.weights[c.key]=+el.value;});try{localStorage.setItem('sip_s',JSON.stringify(S));}catch(e){}const b=event.target;b.textContent='Saved';setTimeout(()=>b.textContent='Save settings',1500);}
+function apSett(){const m={IEWest:'siew',IEEast:'siee',SouthBay:'ssb',SanGabrielValley:'ssgv'};Object.entries(m).forEach(([k,id])=>{const el=document.getElementById(id);if(el)el.value=S.rents[k];});document.getElementById('svac').value=S.vac;document.getElementById('sopex').value=S.opex;document.getElementById('scls').value=S.closing;document.getElementById('secp').value=S.exitcap;document.getElementById('sroc').value=S.minroc;document.getElementById('smsc').value=S.minscore;}
+function rWeights(){document.getElementById('wrows').innerHTML=CR.map(c=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)"><span style="font-size:13px;color:var(--text2)">${c.label}</span><select id="w${c.key}" style="background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:4px 8px;font-size:11px;font-family:var(--mono);color:var(--text2)">${[0.5,1,1.5,2].map(v=>`<option value="${v}" ${(S.weights[c.key]||1)==v?'selected':''}>${v}x</option>`).join('')}</select></div>`).join('');}
+function g(id){const el=document.getElementById(id);return el?el.value:'';}
+function sc(d){let s=0,mx=0;const delta=d.market>0&&d.inplace>0?((d.market-d.inplace)/d.inplace)*100:0;const raw={rent:delta>=35?3:delta>=20?2:delta>=10?1:0,lease:d.lease<=12?3:d.lease<=36?2:d.lease<=60?1:0,height:d.height>=24?3:d.height>=22?2:d.height>=18?1:0,truck:d.dock>=2?3:d.dock>=1?2:1,loc:({IEWest:2,IEEast:1,SouthBay:3,SanGabrielValley:2})[d.submarket?.replace(' ','')]||2,basis:d.price&&d.sf?(d.price/d.sf<200?3:d.price/d.sf<280?2:d.price/d.sf<350?1:0):1,seller:d.seller?.includes('motivated')?3:d.seller?.includes('estate')?2:d.seller?.includes('slow')?1:0,fin:d.price<=2000000?3:d.price<=5000000?2:1};CR.forEach(c=>{const w=S.weights[c.key]||1;s+=raw[c.key]*w;mx+=c.max*w;});return{score:Math.round(s),max:Math.round(mx),pct:mx>0?Math.round(s/mx*100):0,raw};}
+function ret(d){const p=d.price||0,sf=d.sf||1,ip=d.inplace||0,mr=d.market||0,cl=p*(S.closing/100),tc=p+p*0.02+cl,vac=S.vac/100,ni=(ip*sf*12)*(1-vac)-(S.opex*sf),ns=(mr*sf*12)*(1-vac)-(S.opex*sf),gi=p>0?ni/p*100:0,roc=tc>0?ns/tc*100:0,ev=S.exitcap>0?ns/(S.exitcap/100):0;return{tc,ni,ns,gi,roc,ev,psf:Math.round(tc/sf)};}
+function vrd(score,max){const t=S.minscore;if(score>=t)return{l:'Proceed',c:'bg',col:'var(--green-tx)'};if(score>=t*0.67)return{l:'Conditional',c:'ba',col:'var(--amber-tx)'};return{l:'Pass',c:'br',col:'var(--red-tx)'};}
+function rPipeline(){const sm=g('fsm'),vf=g('fv'),sort=g('fs')||'score';let fl=deals.filter(d=>{if(sm&&d.submarket!==sm)return false;if(vf&&vrd(sc(d).score,sc(d).max).l!==vf)return false;return true;});fl.sort((a,b)=>sort==='score'?sc(b).score-sc(a).score:sort==='roc'?ret(b).roc-ret(a).roc:sort==='price'?(a.price||0)-(b.price||0):(b.id||0)-(a.id||0));document.getElementById('dcnt').textContent=`${fl.length} deal${fl.length!==1?'s':''}`;const t={total:deals.length,proceed:0,conditional:0,pass:0};deals.forEach(d=>{const v=vrd(sc(d).score,sc(d).max).l.toLowerCase();t[v]++;});document.getElementById('psum').innerHTML=`<div class="metric"><div class="metric-lbl">Total tracked</div><div class="metric-v">${t.total}</div></div><div class="metric"><div class="metric-lbl">Proceed</div><div class="metric-v" style="color:var(--green-tx)">${t.proceed}</div></div><div class="metric"><div class="metric-lbl">Conditional</div><div class="metric-v" style="color:var(--amber-tx)">${t.conditional}</div></div><div class="metric"><div class="metric-lbl">Pass</div><div class="metric-v" style="color:var(--red-tx)">${t.pass}</div></div>`;if(!fl.length){document.getElementById('ptbl').innerHTML=`<div class="empty">${deals.length?'No deals match filters.':'No deals yet — add a deal or run a scan.'}</div>`;return;}document.getElementById('ptbl').innerHTML=`<table class="tbl"><thead><tr><th>Property</th><th>Submarket</th><th>Price</th><th>$/SF</th><th>Score</th><th>ROC</th><th>Verdict</th><th></th></tr></thead><tbody>${fl.map(d=>{const s2=sc(d),r=ret(d),v=vrd(s2.score,s2.max);return`<tr class="cl" onclick="opDeal(${deals.indexOf(d)})"><td><div style="font-weight:500">${d.address||'Untitled'}</div><div style="font-size:11px;color:var(--text3);font-family:var(--mono);margin-top:2px">${d.source||''}${d.yr?' · '+d.yr+' vintage':''}</div></td><td><span class="badge bgr">${d.submarket||'—'}</span></td><td style="font-family:var(--mono)">${d.price?'$'+Math.round(d.price).toLocaleString():'—'}</td><td style="font-family:var(--mono)">${d.sf&&d.price?'$'+Math.round(d.price/d.sf):'—'}</td><td><div style="display:flex;align-items:center"><div class="sb-bg"><div class="sb-fill" style="width:${s2.pct}%;background:${v.col}"></div></div><span style="font-family:var(--mono);font-size:11px">${s2.score}/${s2.max}</span></div></td><td style="font-family:var(--mono);color:${r.roc>=S.minroc?'var(--green-tx)':r.roc>=S.minroc-1?'var(--amber-tx)':'var(--red-tx)'}">${r.roc.toFixed(1)}%</td><td><span class="badge ${v.c}">${v.l}</span></td><td><button class="btn btn-sm btn-del" onclick="event.stopPropagation();rmDeal(${deals.indexOf(d)})">Remove</button></td></tr>`;}).join('')}</tbody></table>`;}
+function opDeal(idx){const d=deals[idx],s2=sc(d),r=ret(d),v=vrd(s2.score,s2.max);document.getElementById('ddetail').innerHTML=`<div class="dpanel"><div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1.25rem"><div><div class="dtitle">${d.address||'Untitled'}</div><div class="dsub">${d.submarket} · ${d.source||'Unlisted'} · Added ${d.addedAt||''}</div></div><div style="display:flex;gap:8px;align-items:center"><span class="badge ${v.c}" style="font-size:12px;padding:4px 12px">${v.l}</span><button class="btn btn-sm" onclick="document.getElementById('ddetail').innerHTML=''">Close</button></div></div><div class="g4" style="margin-bottom:1.25rem"><div class="metric"><div class="metric-lbl">Price</div><div class="metric-v" style="font-size:16px">${d.price?'$'+Math.round(d.price).toLocaleString():'—'}</div></div><div class="metric"><div class="metric-lbl">Basis/SF</div><div class="metric-v" style="font-size:16px">$${r.psf}</div></div><div class="metric"><div class="metric-lbl">Going-in cap</div><div class="metric-v" style="font-size:16px">${r.gi.toFixed(1)}%</div></div><div class="metric"><div class="metric-lbl">Return on cost</div><div class="metric-v" style="font-size:16px;color:${r.roc>=S.minroc?'var(--green-tx)':r.roc>=S.minroc-1?'var(--amber-tx)':'var(--red-tx)'}">${r.roc.toFixed(1)}%</div></div></div><div class="g2"><div><div style="font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--text3);text-transform:uppercase;margin-bottom:10px">NOI analysis</div><table style="width:100%;font-size:13px;border-collapse:collapse">${[['In-place rent','$'+d.inplace.toFixed(2)+'/SF/mo'],['Market rent','$'+d.market.toFixed(2)+'/SF/mo'],['Rent delta','+'+((d.market-d.inplace)/(d.inplace||1)*100).toFixed(0)+'%'],['In-place NOI','$'+Math.round(r.ni).toLocaleString()],['Stabilized NOI','$'+Math.round(r.ns).toLocaleString()],['Exit value ('+S.exitcap+'% cap)','$'+Math.round(r.ev).toLocaleString()],['Value created','$'+Math.round(r.ev-r.tc).toLocaleString()]].map(([l,rv])=>`<tr><td style="padding:5px 0;color:var(--text3)">${l}</td><td style="text-align:right;font-family:var(--mono)">${rv}</td></tr>`).join('')}</table></div><div><div style="font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--text3);text-transform:uppercase;margin-bottom:10px">Screener breakdown</div>${CR.map(c=>{const rv=s2.raw[c.key],pct=rv/c.max*100,col=pct>=67?'var(--green-tx)':pct>=33?'var(--amber-tx)':'var(--red-tx)';return`<div style="display:flex;align-items:center;justify-content:space-between;padding:5px 0;font-size:12px"><span style="color:var(--text2)">${c.label}</span><div style="display:flex;align-items:center;gap:8px"><div style="width:60px;height:3px;background:var(--bg3);border-radius:2px"><div style="width:${pct}%;height:100%;background:${col};border-radius:2px"></div></div><span style="font-family:var(--mono);color:${col}">${rv}/${c.max}</span></div></div>`;}).join('')}</div></div>${d.aiAnalysis?`<div class="hr"></div><div style="font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--text3);text-transform:uppercase;margin-bottom:8px">AI analysis</div><div class="aibox">${d.aiAnalysis}</div>`:''}${d.url?`<div class="hr"></div><a href="${d.url}" target="_blank" style="font-size:13px;color:var(--blue-tx);font-family:var(--mono)">View listing →</a>`:''}</div>`;document.getElementById('ddetail').scrollIntoView({behavior:'smooth',block:'start'});}
+function rmDeal(idx){if(!confirm('Remove?'))return;deals.splice(idx,1);saveD();rPipeline();document.getElementById('ddetail').innerHTML='';}
+async function callClaude(prompt,sys){if(!apiKey||!apiKey.startsWith('sk-ant-')){alert('Add your Anthropic API key first.');throw new Error('nokey');}let r,d;try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:1400,system:sys||'You are an expert SoCal industrial real estate analyst. Be concise. Return only what is asked.',messages:[{role:'user',content:prompt}]})});d=await r.json();}catch(e){alert('Network error: '+e.message);throw e;}if(d.error){alert('API error: '+d.error.message+' (type: '+d.error.type+')');throw new Error(d.error.message);}return d.content?.filter(b=>b.type==='text').map(b=>b.text).join('')||'';}
+function ldg(id,msg){document.getElementById(id+'sp').style.display='inline-block';document.getElementById(id+'lbl').textContent=msg;}
+function uldg(id,msg){document.getElementById(id+'sp').style.display='none';document.getElementById(id+'lbl').textContent=msg;}
+async function aiParse(){const n=g('inn').trim();if(!n){alert('Paste listing text first.');return;}ldg('p','Extracting...');try{const t=await callClaude(`Extract deal details. Return ONLY JSON with these keys (null if not found): {"address":"","price":0,"sf":0,"inplace_rent":0,"market_rent":0,"clear_height":0,"lease_months":0,"dock_doors":0,"year_built":0}\nNumbers only (no $ signs). Text: ${n}`);const j=JSON.parse(t.replace(/```json|```/g,'').trim());const m={address:'ia',price:'ipr',sf:'isf',inplace_rent:'iip',market_rent:'imr',clear_height:'iht',lease_months:'ile',dock_doors:'idk',year_built:'iyr'};Object.entries(m).forEach(([k,id])=>{if(j[k])document.getElementById(id).value=j[k];});}catch(e){if(e.message!=='nokey')alert('Parse failed — try more complete text.');}uldg('p','Extract deal data with AI');}
+async function pullComps(){const sm=g('ism'),sf=g('isf');ldg('c','Searching...');try{const t=await callClaude(`4 recent industrial lease comps for ${sm} SoCal, ~${sf||10000} SF buildings. Early 2026 market. Return ONLY JSON array: [{"address":"","sf":0,"rent_psf":0.00,"lease_date":"","notes":""}]. Realistic NNN rates.`);const comps=JSON.parse(t.replace(/```json|```/g,'').trim());const avg=comps.map(c=>c.rent_psf).filter(Boolean).reduce((a,b)=>a+b,0)/comps.length;document.getElementById('imr').value=avg.toFixed(2);document.getElementById('cout').innerHTML=`<div style="margin-bottom:10px;font-size:12px;color:var(--text2)">Avg: <span style="color:var(--accent);font-family:var(--mono)">$${avg.toFixed(2)}/SF/mo NNN</span> — applied to market rent</div>${comps.map(c=>`<div class="crow"><div><div style="font-weight:500">${c.address}</div><div style="font-size:11px;color:var(--text3);font-family:var(--mono);margin-top:2px">${c.sf?c.sf.toLocaleString()+' SF · ':''}${c.lease_date||''}</div></div><div style="text-align:right"><div style="font-family:var(--mono);color:var(--accent)">$${c.rent_psf.toFixed(2)}</div><div style="font-size:11px;color:var(--text3)">${c.notes||''}</div></div></div>`).join('')}`;}catch(e){if(e.message!=='nokey')document.getElementById('cout').innerHTML='<div style="color:var(--red-tx);font-size:12px;font-family:var(--mono)">Failed. Try again.</div>';}uldg('c','Pull comps');}
+async function runAnalysis(){const d=gInt();const s2=sc(d),r=ret(d);ldg('a','Analyzing...');document.getElementById('aout').textContent='Analyzing...';try{const t=await callClaude(`Analyze this SoCal industrial deal:\n${d.address||'Unknown'} | ${d.submarket}\n$${(d.price||0).toLocaleString()} | ${d.sf} SF | $${d.sf?Math.round(d.price/d.sf):0}/SF\nIn-place: $${d.inplace}/mo | Market: $${d.market}/mo | Delta: ${d.inplace?((d.market-d.inplace)/d.inplace*100).toFixed(0):'?'}%\nHeight: ${d.height}ft | Docks: ${d.dock} | Built: ${d.yr||'?'} | Lease left: ${d.lease}mo\nScore: ${s2.score}/${s2.max} | ROC: ${r.roc.toFixed(1)}% | Cap: ${r.gi.toFixed(1)}%\n\n3 paragraphs: strengths, risks, next steps. Specific to current SoCal industrial market.`);document.getElementById('aout').textContent=t;document.getElementById('aout').className='aibox';window._la=t;}catch(e){if(e.message!=='nokey'){document.getElementById('aout').textContent='Analysis failed.';}}uldg('a','Run analysis');}
+async function runScan(){if(!apiKey||!apiKey.startsWith('sk-ant-')){alert('Add API key first.');return;}const sm=g('scansm'),mp=+g('scanmax');ldg('s','Scanning...');document.getElementById('scanst').textContent='Generating ranked deal list...';document.getElementById('scanr').innerHTML='';try{const t=await callClaude(`Generate 10 realistic current industrial properties for sale in ${sm==='all'?'IE West, IE East, South Bay, San Gabriel Valley':sm} under $${(mp/1000000).toFixed(1)}M, based on early 2026 SoCal market knowledge. Mix of value-add opportunities.\n\nReturn ONLY JSON array:\n[{"address":"full address, city, CA zip","submarket":"IE West|IE East|South Bay|San Gabriel Valley","price":0,"sf":0,"year_built":0,"inplace_rent":0.00,"market_rent":0.00,"clear_height":0,"dock_doors":0,"lease_months":0,"seller_motivation":"Listed / competitive|Listed / slow|Off-market / estate|Direct / motivated","source":"Crexi|LoopNet|Broker","notes":"one key fact"}]\n\nPricing: IEW $200-280/SF, IEE $160-230/SF, SB $320-420/SF, SGV $260-340/SF.\nMarket rents: IEW $1.00, IEE $0.97, SB $1.54, SGV $1.29 NNN/mo.`,'You are a SoCal industrial RE expert. Return only valid JSON, no other text.');const listings=JSON.parse(t.replace(/```json|```/g,'').trim());rScan(listings);document.getElementById('scanst').textContent=`${listings.length} deals ranked by investment score`;}catch(e){document.getElementById('scanr').innerHTML='<div style="color:var(--red-tx);font-family:var(--mono);font-size:12px">Scan failed. Check API key.</div>';document.getElementById('scanst').textContent='';}uldg('s','Run scan');}
+function rScan(listings){const scored=listings.map(d=>{const deal={submarket:d.submarket,price:d.price,sf:d.sf,inplace:d.inplace_rent||0,market:d.market_rent||0,height:d.clear_height||0,dock:d.dock_doors||0,lease:d.lease_months||0,seller:d.seller_motivation||''};const s2=sc(deal),r=ret(deal),v=vrd(s2.score,s2.max);return{...d,_s:s2,_r:r,_v:v};}).sort((a,b)=>b._s.score-a._s.score);document.getElementById('scanr').innerHTML=`<table class="tbl"><thead><tr><th>Property</th><th>Submarket</th><th>Price</th><th>Rent delta</th><th>Score</th><th>ROC</th><th>Verdict</th><th></th></tr></thead><tbody>${scored.map((d,i)=>`<tr><td><div style="font-weight:500">${d.address}</div><div style="font-size:11px;color:var(--text3);font-family:var(--mono);margin-top:2px">${d.year_built?d.year_built+' vintage · ':''}${d.notes||''}</div></td><td><span class="badge bgr">${d.submarket}</span></td><td style="font-family:var(--mono)">$${Math.round(d.price).toLocaleString()}</td><td style="font-family:var(--mono);color:var(--green-tx)">+${d.inplace_rent>0?((d.market_rent-d.inplace_rent)/d.inplace_rent*100).toFixed(0):0}%</td><td><div style="display:flex;align-items:center"><div class="sb-bg"><div class="sb-fill" style="width:${d._s.pct}%;background:${d._v.col}"></div></div><span style="font-family:var(--mono);font-size:11px">${d._s.score}/${d._s.max}</span></div></td><td style="font-family:var(--mono);color:${d._r.roc>=S.minroc?'var(--green-tx)':d._r.roc>=S.minroc-1?'var(--amber-tx)':'var(--red-tx)'}">${d._r.roc.toFixed(1)}%</td><td><span class="badge ${d._v.c}">${d._v.l}</span></td><td><button class="btn btn-sm" style="color:var(--accent);border-color:var(--accent2)" onclick="addScan(${i})">+ Pipeline</button></td></tr>`).join('')}</tbody></table>`;window._sd=scored;}
+function addScan(i){const d=window._sd[i];deals.push({id:Date.now(),address:d.address,submarket:d.submarket,source:d.source||'Scan',url:'',price:d.price,sf:d.sf,inplace:d.inplace_rent||0,market:d.market_rent||0,height:d.clear_height||0,dock:d.dock_doors||0,lease:d.lease_months||0,yr:d.year_built||0,tenant:'Unknown',seller:d.seller_motivation||'Listed / competitive',aiAnalysis:'',addedAt:new Date().toLocaleDateString()});saveD();const b=event.target;b.textContent='Added';b.disabled=true;}
+function gInt(){const smm={'IE West':'IEWest','IE East':'IEEast','South Bay':'SouthBay','San Gabriel Valley':'SanGabrielValley'},sm=g('ism');return{id:Date.now(),address:g('ia'),submarket:sm,source:g('isc'),url:g('iu'),price:+g('ipr')||0,sf:+g('isf')||0,inplace:+g('iip')||0,market:+g('imr')||(S.rents[smm[sm]]||1.00),height:+g('iht')||0,lease:+g('ile')||0,dock:+g('idk')||0,yr:+g('iyr')||0,tenant:g('itn'),seller:g('isl'),aiAnalysis:window._la||'',addedAt:new Date().toLocaleDateString()};}
+function saveDeal(){const d=gInt();if(!d.address&&!d.price){alert('Add address or price first.');return;}deals.push(d);saveD();clrIntake();nav('pipeline');}
+function clrIntake(){['ia','iu','ipr','isf','iip','imr','iht','ile','idk','iyr','inn'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});document.getElementById('aout').textContent='Fill in deal details above and click run analysis.';document.getElementById('aout').className='aibox';document.getElementById('cout').innerHTML='<div style="font-size:12px;color:var(--text3);font-family:var(--mono)">Enter submarket + SF, then pull comps.</div>';window._la='';}
+function nav(t){document.querySelectorAll('.nav-tab').forEach((el,i)=>el.classList.toggle('on',['pipeline','intake','scan','settings'][i]===t));document.querySelectorAll('.view').forEach(el=>el.classList.remove('on'));document.getElementById({pipeline:'vp',intake:'vi',scan:'vs',settings:'vset'}[t]).classList.add('on');if(t==='pipeline'){rPipeline();document.getElementById('ddetail').innerHTML='';}}
+load();
+</script>
+</body>
+</html>
